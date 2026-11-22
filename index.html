@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 Бинго Челлендж</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --cell: #1c2530;
+    --cell-hover: #263241;
+    --border: #2e3d4f;
+    --text: #e6edf3;
+    --accent: #f0883e;
+    --easy: #3fb950;
+    --medium: #d29922;
+    --hard: #f85149;
+    --marked: #238636;
+    --marked-border: #3fb950;
+    --danger: #f85149;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; text-align: center; }
+  .subtitle { color: #8b949e; font-size: 0.9rem; margin-bottom: 20px; text-align: center; max-width: 700px; }
+  .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+  button {
+    background: var(--cell);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  button:hover:not(:disabled) { background: var(--cell-hover); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #ff9d5c; }
+  button.toggle-btn { background: #2e3d4f; }
+
+  .layout-wrapper {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .layout {
+    display: flex;
+    gap: 16px;
+    width: 100%;
+    max-width: 1400px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .board-wrapper { 
+    flex: 0 1 900px; 
+    min-width: 0; 
+    transition: flex 0.3s;
+  }
+  
+  .side-panel {
+    flex: 0 0 280px;
+    background: var(--cell);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: sticky;
+    top: 20px;
+    min-height: 200px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    transition: all 0.3s;
+  }
+
+  .side-panel.hidden { 
+    display: none; 
+  }
+
+  .info-panel { order: -1; }
+  .info-panel .ip-empty { color: #8b949e; font-size: 0.85rem; line-height: 1.4; }
+  .info-panel .ip-title { font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; line-height: 1.25; }
+  .info-panel .ip-diff {
+    display: inline-block; font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; padding: 2px 8px; border-radius: 4px; margin-bottom: 12px;
+  }
+  .info-panel .ip-diff.easy { background: rgba(63,185,80,0.15); color: var(--easy); }
+  .info-panel .ip-diff.medium { background: rgba(210,153,34,0.15); color: var(--medium); }
+  .info-panel .ip-diff.hard { background: rgba(248,81,73,0.15); color: var(--hard); }
+  .info-panel .ip-desc { font-size: 0.88rem; line-height: 1.45; color: var(--text); }
+
+  .rules-panel h3 { font-size: 1.05rem; margin-bottom: 12px; color: var(--accent); }
+  .rules-panel .rule-section { margin-bottom: 16px; font-size: 0.85rem; line-height: 1.4; color: #c9d1d9; }
+  .rules-panel .rule-section b { color: var(--text); }
+
+  .placeholder {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 300px; border: 2px dashed var(--border); border-radius: 12px;
+    color: #8b949e; text-align: center; padding: 40px 20px;
+  }
+  .placeholder .big { font-size: 2.5rem; margin-bottom: 10px; }
+
+  .board {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%;
+  }
+  .board.hidden { display: none; }
+  .cell {
+    background: var(--cell);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s, border-color 0.15s;
+    line-height: 1.25;
+    user-select: none;
+    position: relative;
+  }
+  .cell:hover { background: var(--cell-hover); border-color: #3d5168; }
+  .cell:active { transform: scale(0.98); }
+  .cell.marked { background: var(--marked); border-color: var(--marked-border); }
+
+  .diff {
+    font-size: 0.58rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    align-self: flex-start;
+    margin-bottom: 6px;
+    opacity: 0.75;
+  }
+  .diff.easy { color: var(--easy); }
+  .diff.medium { color: var(--medium); }
+  .diff.hard { color: var(--hard); }
+  .cell.marked .diff { color: #fff; opacity: 0.85; }
+
+  .short { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+  .cell.marked .short { color: #fff; }
+
+  .score-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .score-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; }
+  .score-row:last-child { margin-bottom: 0; }
+  .score-row span:last-child { font-weight: 700; }
+  .score-total {
+    font-size: 1.2rem; font-weight: 700; color: var(--easy);
+    border-top: 1px solid var(--border); padding-top: 8px; margin-top: 8px;
+    display: flex; justify-content: space-between;
+  }
+
+  .invalid-warning {
+    display: none;
+    background: rgba(248,81,73,0.1);
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    text-align: center;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+  .invalid-warning.show { display: block; }
+  .fast-info {
+    background: rgba(240,136,62,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    text-align: center;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  .win-banner {
+    margin-top: 20px; padding: 14px 28px; background: var(--easy); color: #000;
+    border-radius: 10px; font-weight: 700; font-size: 1.1rem; display: none; text-align: center;
+  }
+  .win-banner.show { display: block; }
+
+  .legend { display: flex; gap: 16px; margin-top: 16px; font-size: 0.8rem; flex-wrap: wrap; justify-content: center; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  @media (max-width: 1100px) {
+    .layout { flex-wrap: wrap; }
+    .board-wrapper { order: 1; flex: 1 1 100%; max-width: 800px; }
+    .info-panel { order: 2; flex: 1 1 45%; position: static; max-height: none; }
+    .rules-panel { order: 3; flex: 1 1 45%; position: static; max-height: none; }
+  }
+  @media (max-width: 600px) {
+    .layout { flex-direction: column; }
+    .info-panel, .rules-panel { flex: none; width: 100%; }
+    .board { gap: 5px; }
+    .cell { min-height: 80px; padding: 7px; }
+    .short { font-size: 0.78rem; }
+    .diff { font-size: 0.52rem; }
+    h1 { font-size: 1.2rem; }
+    .placeholder { min-height: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>CS2 Бинго Челлендж</h1>
+<div class="subtitle">Нажми «Новое бинго» — получишь сбалансированную сетку 5×5. В каждой линии есть ровно один сложный челлендж.</div>
+
+<div class="controls">
+  <button class="primary" id="genBtn" onclick="generateBoard()">🎲 Новое бинго</button>
+  <button id="clearBtn" onclick="clearBoard()" disabled>Очистить</button>
+  <button class="toggle-btn" id="toggleInfoBtn" onclick="toggleInfo()">Скрыть описание</button>
+  <button class="toggle-btn" id="toggleRulesBtn" onclick="toggleRules()">Скрыть правила</button>
+</div>
+
+<div class="layout-wrapper">
+  <div class="layout" id="mainLayout">
+    
+    <aside class="side-panel info-panel" id="infoPanel">
+      <div class="ip-empty" id="ipEmpty">Наведи курсор на любую клетку, чтобы увидеть название, сложность и описание челленджа.</div>
+      <div id="ipContent" style="display:none;">
+        <div class="ip-title" id="ipTitle"></div>
+        <span class="ip-diff" id="ipDiff"></span>
+        <div class="ip-desc" id="ipDesc"></div>
+      </div>
+    </aside>
+
+    <div class="board-wrapper" id="boardWrapper">
+      <div class="placeholder" id="placeholder">
+        <div class="big">🎯</div>
+        <div>Пока пусто. Нажми «Новое бинго», чтобы сгенерировать сетку.</div>
+      </div>
+      <div class="board hidden" id="board"></div>
+    </div>
+
+    <aside class="side-panel rules-panel" id="rulesPanel">
+      <h3>Правила и Очки</h3>
+      
+      <div class="rule-section">
+        <b>Очки за одиночные задания (вне линий):</b><br>
+        🟢 Легкий: 1 балл<br>
+        🟡 Средний: 2 балла<br>
+        🔴 Сложный: 3 балла
+      </div>
+
+      <div class="rule-section">
+        <b>Бонус за Бинго:</b><br>
+        Линия (5 клеток) даёт бонус:<br>
+        • 1 Бинго: +20 баллов<br>
+        • 2 Бинго: +25 баллов<br>
+        • 3 Бинго: +30 баллов<br>
+        • 4 Бинго: +35 баллов<br>
+        • 5+ Бинго: +40 баллов
+      </div>
+
+      <div class="rule-section">
+        <b>Важное правило:</b><br>
+        Если клетка входит в собранное <b>Бинго</b>, очки за неё <u>не начисляются</u>. Вы получаете только бонус за линию.
+      </div>
+
+      <div class="score-block">
+        <div class="score-row"><span>Выполнено заданий:</span> <span id="scoreCount">0 / 25</span></div>
+        <div class="score-row"><span>Очки за вне-линии:</span> <span id="scoreCells">0</span></div>
+        <div class="score-row"><span>Собрано Бинго:</span> <span id="scoreBingos">0</span></div>
+        <div class="score-row"><span>Бонус за Бинго:</span> <span id="scoreBonus">0</span></div>
+        <div class="score-total"><span>ИТОГО:</span> <span id="scoreTotal">0</span></div>
+      </div>
+      
+      <div class="invalid-warning" id="invalidWarning">Очки не начислены. Соберите хотя бы 1 Бинго!</div>
+      <div class="fast-info" id="fastInfo" style="display:none;"></div>
+    </aside>
+
+  </div>
+</div>
+
+<div class="win-banner" id="winBanner">🎉 БИНГО! Линия собрана!</div>
+
+<div class="legend">
+  <span><span class="dot" style="background:var(--easy)"></span> Лёгкий (1)</span>
+  <span><span class="dot" style="background:var(--medium)"></span> Средний (2)</span>
+  <span><span class="dot" style="background:var(--hard)"></span> Сложный (3)</span>
+</div>
+
+<script>
+const CHALLENGES = {
+  easy: [
+    { short: "2x сенса", desc: "Сделать килл, играя с удвоенной чувствительностью мыши. Не засчитывается с AWP и SSG 08." },
+    { short: "0.5x сенса", desc: "Сделать килл, играя с половинной чувствительностью мыши. Не засчитывается с AWP и SSG 08." },
+    { short: "Тимкилл", desc: "Убить своего тиммейта." },
+    { short: "Килл в прыжке", desc: "Убить противника, находясь в прыжке." },
+    { short: "Килл в смок", desc: "Убить противника через смок." },
+    { short: "Килл слепым", desc: "Убить противника, будучи ослеплённым флешкой." },
+    { short: "Килл на ходу", desc: "Убить противника, не останавливаясь (стрельба в движении)." },
+    { short: "Килл без прицела", desc: "Убить противника, заменив прицел на пустой CScHAR7axsaFuKuxr762pmZQDqvAQDn28hzvfmxczZh6pG (не используя оружие с оптикой)." },
+    { short: "Ассист флешкой", desc: "Получить ассист: ваш тиммейт убил противника, которого вы ослепили флешкой." },
+    { short: "Тимкилл флешкой", desc: "Ослепить тиммейта флешкой так, чтобы он умер от противника." },
+    { short: "Килл чужим оружием", desc: "Убить противника оружием, подобранным у другого противника." },
+    { short: "Килл в ноги", desc: "Убить противника, целясь ему в ноги." },
+    { short: "Победить игру", desc: "Выиграть матч." },
+    { short: "Первый выстрел", desc: "Сделать килл первым выстрелом в раунде." },
+    { short: "Байт перезарядкой", desc: "Начать перезаряжаться и отменить перезарядку, заставив противника выйти на тебя, и убить его." },
+    { short: "Раунд без выстрела", desc: "Выиграть раунд, не сделав ни одного выстрела, нанеся хотя бы какой-то урон или получив ассист с флешки (только гранаты/нож)." },
+    { short: "Не умереть", desc: "Не умереть за раунд и выиграть его, дав хотя бы 1 килл." },
+    { short: "Вантап", desc: "Сделать ваншот (убить одним выстрелом в голову). Не засчитывается с AWP и SSG 08.", group: "one_shot" },
+    { short: "Дигл в голову", desc: "Убить противника с Desert Eagle выстрелом в голову.", group: "one_shot" },
+    { short: "Раунд без брони", desc: "Выиграть раунд, не имея брони, дав хотя бы 1 килл. Не засчитывается на пистолетных раундах." },
+    { short: "Ноузум с мухи", desc: "Убить противника с SSG 08 (муха) без прицеливания." },
+    { short: "Фейк плента/дефуза", desc: "Фейкануть установку бомбы или разминирование (нажать и отменить) и убить противника, который на это вышел." },
+    { short: "Выжить с 1-9 HP", desc: "Выжить в раунде, имея от 1 до 9 HP." },
+    { short: "Только W", desc: "Выиграть раунд, используя только клавишу W (запрещено использовать S, A, D), дав хотя бы 1 килл." },
+    { short: "Только S", desc: "Выиграть раунд, используя только клавишу S (запрещено использовать W, A, D), дав хотя бы 1 килл." },
+    { short: "Только A+D", desc: "Выиграть раунд, используя только клавиши A и D (запрещено W и S), дав хотя бы 1 килл." },
+    { short: "На голову тиммейту", desc: "Заставить тиммейта запрыгнуть тебе на голову." }
+  ],
+  medium: [
+    { short: "Ноузум с авика", desc: "Убить противника с AWP без прицеливания (no-scope)." },
+    { short: "Юсп/глок vs винтовка", desc: "Перестрелять противника с винтовкой, используя USP-S или Glock." },
+    { short: "Последняя пуля", desc: "Убить противника последней пулей в магазине." },
+    { short: "2+ одним спреем", desc: "Убить двух или более противников одним спреем (без отпускания кнопки огня)." },
+    { short: "+КД в игре", desc: "Закончить игру с положительным K/D (убийств больше, чем смертей)." },
+    { short: "Килл с M249", desc: "Убить противника с пулемёта M249." },
+    { short: "Килл с зевса", desc: "Убить противника с Zeus x27 (шокер)." },
+    { short: "Килл после бомбы", desc: "Убить противника после взрыва бомбы (в том же раунде)." },
+    { short: "Килл ножом", desc: "Убить противника ножом." },
+    { short: "180 килл", desc: "Убить противника, развернувшись на 180 градусов." },
+    { short: "В прыжке с мухи", desc: "Убить противника с SSG 08 в прыжке." },
+    { short: "Килл плантера", desc: "Убить противника, который ставит бомбу (плантер)." },
+    { short: "Килл дефьюзера", desc: "Убить противника, который разминирует бомбу (дефьюзер)." },
+    { short: "16000$", desc: "Накопить 16000$ за игру (максимальный баланс)." },
+    { short: "Месть", desc: "Убить противника, который убил вас в предыдущем раунде." },
+    { short: "1 магазин за раунд", desc: "Потратить не больше одного магазина за раунд и выиграть раунд, дав хотя бы 1 килл." },
+    { short: "Раунд на контроле", desc: "Выиграть раунд, используя только клавишу Control (приседание), дав хотя бы 1 килл." },
+    { short: "Раунд на шифте", desc: "Выиграть раунд, используя только Shift (ходьба), дав хотя бы 1 килл." },
+    { short: "Клатч", desc: "Выиграть клатч (1 против 2+ противников) лично." },
+    { short: "Без контроля и шифта", desc: "Выиграть раунд, не используя ни Control, ни Shift, дав хотя бы 1 килл." },
+    { short: "Урон от тиммейта", desc: "Заставить тиммейта нанести тебе урон (выход под пули и гранаты тиммейта не считается)." },
+    { short: "Убить с 1-9 HP", desc: "Убить противника, когда у вас осталось от 1 до 9 HP." },
+    { short: "10 хитов", desc: "Нанести 10 хитов противнику за раунд (убивать необязательно)." },
+    { short: "Инверсия мыши", desc: "Сделать килл, играя с инвертированной осью Y (мышь вверх = прицел вниз)." },
+    { short: "Одной рукой", desc: "Сделать килл, используя только одну руку (вторая поднята). Не засчитывается с AWP и SSG 08." },
+    { short: "HS > 50%", desc: "Закончить игру с процентом хедшотов больше 50%." },
+    { short: "Килл прострелом", desc: "Убить противника через стену или укрытие (wallbang)." },
+    { short: "Килл гранатой", desc: "Убить противника гранатой (HE или молотов).", group: "grenade" },
+    { short: "Килл хаешкой", desc: "Убить противника именно HE-гранатой.", group: "grenade" },
+    { short: "Килл перезарядку", desc: "Убить противника в момент, когда он перезаряжается." }
+  ],
+  hard: [
+    { short: "Ниндзя дефьюз", desc: "Разминировать бомбу, пока противник находится рядом (не убивая его)." },
+    { short: "Дефьюз на белом", desc: "Разминировать бомбу, когда она уже загорелась белым (последние секунды)." },
+    { short: "Новое оружие каждый раунд", desc: "Сыграть каждый раунд с новым оружием (не повторяясь). Даже нельзя использовать начальный пистолет 2 раунда за игру." },
+    { short: "Не брать оружие смерти", desc: "Не играть с оружием, с которым умер в предыдущем раунде." },
+    { short: "Быть зарезанным", desc: "Быть убитым противником с ножа." },
+    { short: "90–99 урона", desc: "Нанести противнику 90–99 урона и не убить его." },
+    { short: "Эйс", desc: "Убить всех пятерых противников за один раунд (эйс)." },
+    { short: "Шашлык", desc: "Убить двух или более противников одним выстрелом (например, из AWP через линию)." },
+    { short: "АВП в голову", desc: "Убить противника с AWP выстрелом в голову." },
+    { short: "В прыжке с авика", desc: "Убить противника с AWP в прыжке." },
+    { short: "На голову", desc: "Запрыгнуть на голову противнику." },
+    { short: "360 килл", desc: "Убить противника, развернувшись на 360 градусов." },
+    { short: "Килл в полёте", desc: "Убить противника, находящегося в воздухе." },
+    { short: "Килл моликом", desc: "Убить противника молотовым или зажигательной гранатой.", group: "grenade" },
+    { short: "2+ килла гранатами", desc: "Сделать два или более килла гранатами за один раунд." },
+    { short: "2+ одной гранатой", desc: "Убить двух или более противников одной гранатой.", group: "grenade" },
+    { short: "Выкинуть оружие", desc: "Выкинуть основное оружие перед противником и убить его с пистолета." }
+  ]
+};
+
+const STORAGE_KEY = "cs2-bingo-state";
+const QUEENS = [[0,2,4,1,3], [0,3,1,4,2], [1,3,0,2,4], [1,4,2,0,3], [2,0,3,1,4], [2,4,1,3,0], [3,0,2,4,1], [3,1,4,2,0], [4,1,3,0,2], [4,2,0,3,1]];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildTemplate(queenCols) {
+  const grid = Array.from({length:5}, () => Array(5).fill(null));
+  const isH = Array.from({length:5}, () => Array(5).fill(false));
+  for (let r = 0; r < 5; r++) { const c = queenCols[r]; grid[r][c] = 'H'; isH[r][c] = true; }
+  const rowE = Array(5).fill(0), rowM = Array(5).fill(0), colE = Array(5).fill(0), colM = Array(5).fill(0), diagE = [0,0], diagM = [0,0];
+  function diagIndex(r,c) { if (r===c) return 0; if (r+c===4) return 1; return -1; }
+  const cells = [];
+  for (let r=0; r<5; r++) for (let c=0; c<5; c++) if (!isH[r][c]) cells.push([r,c]);
+  function canPlace(r,c,type) {
+    const d = diagIndex(r,c);
+    if (type === 'E') {
+      if (rowE[r]>=2 || colE[c]>=2 || (d===0 && diagE[0]>=2) || (d===1 && diagE[1]>=2)) return false;
+    } else {
+      if (rowM[r]>=2 || colM[c]>=2 || (d===0 && diagM[0]>=2) || (d===1 && diagM[1]>=2)) return false;
+    }
+    return true;
+  }
+  function place(r,c,type) {
+    grid[r][c] = type; const d = diagIndex(r,c);
+    if (type==='E') { rowE[r]++; colE[c]++; if(d>=0) diagE[d]++; } else { rowM[r]++; colM[c]++; if(d>=0) diagM[d]++; }
+  }
+  function unplace(r,c,type) {
+    grid[r][c] = null; const d = diagIndex(r,c);
+    if (type==='E') { rowE[r]--; colE[c]--; if(d>=0) diagE[d]--; } else { rowM[r]--; colM[c]--; if(d>=0) diagM[d]--; }
+  }
+  function solve(i) {
+    if (i === cells.length) return true;
+    const [r,c] = cells[i];
+    for (const type of ['E','M']) { if (canPlace(r,c,type)) { place(r,c,type); if (solve(i+1)) return true; unplace(r,c,type); } }
+    return false;
+  }
+  return solve(0) ? grid : null;
+}
+
+function isValidTemplate(tpl) {
+  if (!tpl) return false;
+  const lines = [];
+  for (let r=0; r<5; r++) lines.push([0,1,2,3,4].map(c => tpl[r][c]));
+  for (let c=0; c<5; c++) lines.push([0,1,2,3,4].map(r => tpl[r][c]));
+  lines.push([0,1,2,3,4].map(i => tpl[i][i]));
+  lines.push([0,1,2,3,4].map(i => tpl[i][4-i]));
+  return lines.every(line => {
+    const h = line.filter(x => x==='H').length;
+    const e = line.filter(x => x==='E').length;
+    const m = line.filter(x => x==='M').length;
+    return h===1 && e===2 && m===2;
+  });
+}
+
+const TEMPLATES = QUEENS.map(q => buildTemplate(q)).filter(t => isValidTemplate(t));
+
+function pickFromPool(pool, count, usedGroups) {
+  const result = []; let i = 0;
+  while (result.length < count && i < pool.length) {
+    const item = pool[i++];
+    if (item.group && usedGroups.has(item.group)) continue;
+    result.push(item); if (item.group) usedGroups.add(item.group);
+  }
+  return result;
+}
+
+function generateBalancedGrid() {
+  const template = TEMPLATES[Math.floor(Math.random() * TEMPLATES.length)];
+  const usedGroups = new Set();
+  const easyPicked = pickFromPool(shuffle(CHALLENGES.easy), 10, usedGroups);
+  const mediumPicked = pickFromPool(shuffle(CHALLENGES.medium), 10, usedGroups);
+  const hardPicked = pickFromPool(shuffle(CHALLENGES.hard), 5, usedGroups);
+  let ei=0, mi=0, hi=0;
+  return template.map(row => row.map(type => {
+    if (type==='E') return { ...easyPicked[ei++], diff: 'easy' };
+    if (type==='M') return { ...mediumPicked[mi++], diff: 'medium' };
+    return { ...hardPicked[hi++], diff: 'hard' };
+  }));
+}
+
+let currentGrid = [];
+let marked = new Set();
+let hasBoard = false;
+let currentTotalScore = 0;
+let currentBingos = 0;
+
+const ipEmpty = document.getElementById('ipEmpty');
+const ipContent = document.getElementById('ipContent');
+const ipTitle = document.getElementById('ipTitle');
+const ipDiff = document.getElementById('ipDiff');
+const ipDesc = document.getElementById('ipDesc');
+
+function showInfo(cell) {
+  const diffLabel = cell.diff === 'easy' ? 'Лёгкий' : cell.diff === 'medium' ? 'Средний' : 'Сложный';
+  ipEmpty.style.display = 'none'; ipContent.style.display = 'block';
+  ipTitle.textContent = cell.short; ipDiff.textContent = diffLabel;
+  ipDiff.className = 'ip-diff ' + cell.diff; ipDesc.textContent = cell.desc;
+}
+function hideInfo() { ipEmpty.style.display = 'block'; ipContent.style.display = 'none'; }
+
+function saveState() {
+  if (!hasBoard) { localStorage.removeItem(STORAGE_KEY); return; }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ grid: currentGrid, marked: [...marked] })); } catch (e) {}
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return false;
+    const state = JSON.parse(raw);
+    if (!state || !Array.isArray(state.grid) || state.grid.length !== 5) return false;
+    currentGrid = state.grid; marked = new Set(state.marked || []); hasBoard = true; return true;
+  } catch (e) { return false; }
+}
+
+function toggleInfo() {
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleInfoBtn');
+  panel.classList.toggle('hidden');
+  btn.textContent = panel.classList.contains('hidden') ? 'Показать описание' : 'Скрыть описание';
+}
+
+function toggleRules() {
+  const panel = document.getElementById('rulesPanel');
+  const btn = document.getElementById('toggleRulesBtn');
+  panel.classList.toggle('hidden');
+  btn.textContent = panel.classList.contains('hidden') ? 'Показать правила' : 'Скрыть правила';
+}
+
+function calculateScore() {
+  const lines = [];
+  for (let r=0; r<5; r++) lines.push([0,1,2,3,4].map(c => `${r}-${c}`));
+  for (let c=0; c<5; c++) lines.push([0,1,2,3,4].map(r => `${r}-${c}`));
+  lines.push([0,1,2,3,4].map(i => `${i}-${i}`));
+  lines.push([0,1,2,3,4].map(i => `${i}-${4-i}`));
+
+  const bingos = lines.filter(line => line.every(k => marked.has(k)));
+  const bingoCount = bingos.length;
+
+  const cellsInBingo = new Set();
+  bingos.forEach(line => line.forEach(k => cellsInBingo.add(k)));
+
+  let cellScore = 0;
+  let countCompleted = 0;
+  
+  currentGrid.forEach((row, r) => {
+    row.forEach((cell, c) => {
+      const key = `${r}-${c}`;
+      if (marked.has(key)) {
+        countCompleted++;
+        if (!cellsInBingo.has(key)) {
+          if (cell.diff === 'easy') cellScore += 1;
+          else if (cell.diff === 'medium') cellScore += 2;
+          else if (cell.diff === 'hard') cellScore += 3;
+        }
+      }
+    });
+  });
+
+  let bonusScore = 0;
+  for (let i = 1; i <= bingoCount; i++) {
+    bonusScore += 15 + (i * 5); 
+  }
+
+  let totalScore = cellScore + bonusScore;
+  if (bingoCount === 0) totalScore = 0;
+
+  currentTotalScore = totalScore;
+  currentBingos = bingoCount;
+
+  document.getElementById('scoreCount').textContent = `${countCompleted} / 25`;
+  document.getElementById('scoreCells').textContent = cellScore;
+  document.getElementById('scoreBingos').textContent = bingoCount;
+  document.getElementById('scoreBonus').textContent = bonusScore;
+  document.getElementById('scoreTotal').textContent = totalScore;
+  
+  const warning = document.getElementById('invalidWarning');
+  const fastInfo = document.getElementById('fastInfo');
+  
+  if (bingoCount === 0 && countCompleted > 0) {
+    warning.classList.add('show');
+  } else {
+    warning.classList.remove('show');
+  }
+
+  if (countCompleted > 0 && bingoCount === 0) {
+    let minRemaining = 5;
+    lines.forEach(line => {
+      const filled = line.filter(k => marked.has(k)).length;
+      if (filled > 0) {
+        const remaining = 5 - filled;
+        if (remaining < minRemaining) minRemaining = remaining;
+      }
+    });
+    if (minRemaining < 5) {
+      fastInfo.textContent = `До ближайшего Бинго осталось: ${minRemaining} кл.`;
+      fastInfo.style.display = 'block';
+    } else {
+      fastInfo.style.display = 'none';
+    }
+  } else {
+    fastInfo.style.display = 'none';
+  }
+
+  document.getElementById('winBanner').classList.toggle('show', bingoCount > 0);
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  const placeholder = document.getElementById('placeholder');
+  const clearBtn = document.getElementById('clearBtn');
+
+  if (!hasBoard) {
+    board.classList.add('hidden'); placeholder.style.display = 'flex'; clearBtn.disabled = true;
+    hideInfo(); 
+    document.getElementById('winBanner').classList.remove('show');
+    return;
+  }
+
+  placeholder.style.display = 'none'; board.classList.remove('hidden');
+  clearBtn.disabled = false; board.innerHTML = '';
+
+  currentGrid.forEach((row, r) => {
+    row.forEach((cell, c) => {
+      const diffLabel = cell.diff === 'easy' ? 'Лёгкий' : cell.diff === 'medium' ? 'Средний' : 'Сложный';
+      const div = document.createElement('div');
+      div.className = 'cell' + (marked.has(`${r}-${c}`) ? ' marked' : '');
+      div.innerHTML = `
+        <span class="diff ${cell.diff}">${diffLabel}</span>
+        <span class="short">${cell.short}</span>
+      `;
+      div.addEventListener('mouseenter', () => showInfo(cell));
+      div.addEventListener('mouseleave', hideInfo);
+      div.addEventListener('focus', () => showInfo(cell));
+      div.addEventListener('blur', hideInfo);
+      div.onclick = () => toggleMark(r, c);
+      board.appendChild(div);
+    });
+  });
+  calculateScore();
+}
+
+function toggleMark(r, c) {
+  if (!hasBoard) return;
+  const key = `${r}-${c}`;
+  if (marked.has(key)) marked.delete(key);
+  else marked.add(key);
+  saveState(); renderBoard();
+}
+
+function clearBoard() {
+  hasBoard = false; currentGrid = []; marked.clear(); saveState(); renderBoard();
+}
+
+function generateBoard() {
+  currentGrid = generateBalancedGrid();
+  marked.clear(); hasBoard = true; saveState(); renderBoard();
+}
+
+if (!loadState()) {
+  hasBoard = false; currentGrid = []; marked = new Set();
+}
+renderBoard();
+</script>
+</body>
+</html>
