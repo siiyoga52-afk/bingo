@@ -18,6 +18,8 @@
     --marked: #238636;
     --marked-border: #3fb950;
     --danger: #f85149;
+    --yellow: #d29922;
+    --yellow-light: #e3b341;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -32,7 +34,8 @@
   }
   h1 { font-size: 1.6rem; margin-bottom: 4px; text-align: center; }
   .subtitle { color: #8b949e; font-size: 0.9rem; margin-bottom: 20px; text-align: center; max-width: 700px; }
-  .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+  
+  .top-controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
   button {
     background: var(--cell);
     color: var(--text);
@@ -49,11 +52,48 @@
   button.primary:hover:not(:disabled) { background: #ff9d5c; }
   button.toggle-btn { background: #2e3d4f; }
 
-  .layout-wrapper {
+  .prep-panel {
     display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
+    background: #161b22;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
     width: 100%;
+    max-width: 900px;
   }
+  .prep-panel button { flex: 0 1 auto; }
+  .prep-panel .start-btn {
+    background: var(--easy);
+    color: #000;
+    font-weight: 800;
+    font-size: 1.1rem;
+    padding: 12px 40px;
+    border: none;
+    animation: pulse-green 2s infinite;
+  }
+  .prep-panel .start-btn:hover { background: #56d364; }
+  
+  @keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(63, 185, 80, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(63, 185, 80, 0); }
+  }
+
+  .action-btn { background: var(--cell); border: 1px solid var(--border); }
+  .action-btn.active { background: var(--yellow); color: #000; border-color: var(--yellow-light); animation: pulse-yellow 1.5s infinite; }
+  
+  @keyframes pulse-yellow {
+    0% { box-shadow: 0 0 0 0 rgba(210, 153, 34, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(210, 153, 34, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(210, 153, 34, 0); }
+  }
+
+  .layout-wrapper { display: flex; justify-content: center; width: 100%; }
 
   .layout {
     display: flex;
@@ -68,6 +108,9 @@
     flex: 0 1 900px; 
     min-width: 0; 
     transition: flex 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   
   .side-panel {
@@ -82,14 +125,15 @@
     max-height: calc(100vh - 40px);
     overflow-y: auto;
     transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
   }
 
-  .side-panel.hidden { 
-    display: none; 
-  }
+  .side-panel.hidden { display: none; }
 
   .info-panel { order: -1; }
   .info-panel .ip-empty { color: #8b949e; font-size: 0.85rem; line-height: 1.4; }
+  .info-panel .ip-content { display: flex; flex-direction: column; height: 100%; }
   .info-panel .ip-title { font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; line-height: 1.25; }
   .info-panel .ip-diff {
     display: inline-block; font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
@@ -98,23 +142,55 @@
   .info-panel .ip-diff.easy { background: rgba(63,185,80,0.15); color: var(--easy); }
   .info-panel .ip-diff.medium { background: rgba(210,153,34,0.15); color: var(--medium); }
   .info-panel .ip-diff.hard { background: rgba(248,81,73,0.15); color: var(--hard); }
-  .info-panel .ip-desc { font-size: 0.88rem; line-height: 1.45; color: var(--text); }
+  .info-panel .ip-desc { font-size: 0.88rem; line-height: 1.45; color: var(--text); margin-bottom: 12px; }
+  .info-panel .ip-easier { 
+    display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); 
+    font-size: 0.85rem; color: var(--yellow-light); line-height: 1.4; font-weight: 600;
+  }
+  
+  /* Кнопка выбора теперь всегда внизу панели */
+  .info-panel .ip-pin-btn {
+    margin-top: auto; width: 100%; padding: 12px; 
+    background: #1f6feb; color: #fff; border: none; border-radius: 6px; 
+    cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: background 0.2s;
+  }
+  .info-panel .ip-pin-btn:hover:not(:disabled) { background: #388bfd; }
+  .info-panel .ip-pin-btn.pinned { background: var(--marked); }
+  .info-panel .ip-pin-btn:disabled { opacity: 0.5; cursor: not-allowed; background: var(--cell); color: #8b949e; }
 
   .rules-panel h3 { font-size: 1.05rem; margin-bottom: 12px; color: var(--accent); }
   .rules-panel .rule-section { margin-bottom: 16px; font-size: 0.85rem; line-height: 1.4; color: #c9d1d9; }
   .rules-panel .rule-section b { color: var(--text); }
 
+  .active-tasks-panel { margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px; display: none; }
+  .active-tasks-panel.show { display: block; }
+  .active-tasks-panel h4 { font-size: 0.95rem; color: var(--accent); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .active-task-item {
+    background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 10px;
+    margin-bottom: 8px; font-size: 0.8rem; line-height: 1.4;
+  }
+  .active-task-item .at-title { font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .active-task-item .at-desc { color: #8b949e; }
+  .active-task-item .at-remove {
+    float: right; background: none; border: none; color: var(--danger); cursor: pointer; font-size: 1.1rem; padding: 0 4px;
+  }
+
   .placeholder {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 300px; border: 2px dashed var(--border); border-radius: 12px;
-    color: #8b949e; text-align: center; padding: 40px 20px;
+    color: #8b949e; text-align: center; padding: 40px 20px; width: 100%;
   }
   .placeholder .big { font-size: 2.5rem; margin-bottom: 10px; }
 
   .board {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%;
+    transition: filter 0.3s;
   }
   .board.hidden { display: none; }
+  
+  .board.locked .cell { cursor: default; }
+  .board.locked .cell:hover { background: var(--cell); border-color: var(--border); }
+  
   .cell {
     background: var(--cell);
     border: 1px solid var(--border);
@@ -133,15 +209,15 @@
   .cell:hover { background: var(--cell-hover); border-color: #3d5168; }
   .cell:active { transform: scale(0.98); }
   .cell.marked { background: var(--marked); border-color: var(--marked-border); }
+  .cell.easier-active:not(.marked) { background: #2c2515; border-color: var(--yellow); }
+  .cell.pinned { border-color: #1f6feb; box-shadow: 0 0 0 2px rgba(31, 111, 235, 0.3); }
+
+  .board.reroll-mode .cell:hover,
+  .board.easier-mode .cell:hover { border-color: var(--yellow-light); box-shadow: 0 0 8px var(--yellow-light); }
 
   .diff {
-    font-size: 0.58rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    align-self: flex-start;
-    margin-bottom: 6px;
-    opacity: 0.75;
+    font-size: 0.58rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; align-self: flex-start; margin-bottom: 6px; opacity: 0.75;
   }
   .diff.easy { color: var(--easy); }
   .diff.medium { color: var(--medium); }
@@ -150,13 +226,16 @@
 
   .short { font-weight: 700; font-size: 0.95rem; color: var(--text); }
   .cell.marked .short { color: #fff; }
+  .easier-badge {
+    display: none; font-size: 0.55rem; color: var(--yellow-light);
+    font-weight: 700; text-transform: uppercase; margin-top: 4px; letter-spacing: 0.5px;
+  }
+  .cell.easier-active .easier-badge { display: block; }
+  .cell.marked .easier-badge { color: #fff; opacity: 0.8; }
 
   .score-block {
-    background: #0d1117;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
+    background: #0d1117; border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; margin-bottom: 12px;
   }
   .score-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.85rem; }
   .score-row:last-child { margin-bottom: 0; }
@@ -168,28 +247,14 @@
   }
 
   .invalid-warning {
-    display: none;
-    background: rgba(248,81,73,0.1);
-    border: 1px solid var(--danger);
-    color: var(--danger);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    text-align: center;
-    margin-top: 10px;
-    font-weight: 600;
+    display: none; background: rgba(248,81,73,0.1); border: 1px solid var(--danger);
+    color: var(--danger); padding: 8px 12px; border-radius: 8px;
+    font-size: 0.8rem; text-align: center; margin-top: 10px; font-weight: 600;
   }
   .invalid-warning.show { display: block; }
   .fast-info {
-    background: rgba(240,136,62,0.1);
-    border: 1px solid var(--accent);
-    color: var(--accent);
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    text-align: center;
-    margin-top: 10px;
-    font-weight: 600;
+    background: rgba(240,136,62,0.1); border: 1px solid var(--accent); color: var(--accent);
+    padding: 8px 12px; border-radius: 8px; font-size: 0.8rem; text-align: center; margin-top: 10px; font-weight: 600;
   }
 
   .win-banner {
@@ -201,6 +266,34 @@
   .legend { display: flex; gap: 16px; margin-top: 16px; font-size: 0.8rem; flex-wrap: wrap; justify-content: center; }
   .legend span { display: flex; align-items: center; gap: 5px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--easy); color: #000; padding: 12px 24px; border-radius: 8px;
+    font-weight: 600; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center;
+    z-index: 2000; opacity: 0; transition: opacity 0.3s;
+  }
+  .modal-overlay.show { display: flex; opacity: 1; }
+  .modal {
+    background: var(--cell); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px; width: 90%; max-width: 400px; text-align: center;
+  }
+  .modal h3 { color: var(--accent); margin-bottom: 16px; }
+  .modal input {
+    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0d1117; color: var(--text); font-size: 1rem; margin-bottom: 16px; text-align: center;
+  }
+  .modal .result {
+    background: #0d1117; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+    font-family: monospace; font-size: 1.1rem; color: var(--easy); margin-bottom: 16px; word-break: break-all;
+  }
+  .modal .btn-row { display: flex; gap: 10px; justify-content: center; }
 
   @media (max-width: 1100px) {
     .layout { flex-wrap: wrap; }
@@ -217,15 +310,16 @@
     .diff { font-size: 0.52rem; }
     h1 { font-size: 1.2rem; }
     .placeholder { min-height: 200px; }
+    .prep-panel button { font-size: 0.8rem; padding: 8px 12px; }
   }
 </style>
 </head>
 <body>
 
 <h1>CS2 Бинго Челлендж</h1>
-<div class="subtitle">Нажми «Новое бинго» — получишь сбалансированную сетку 5×5. В каждой линии есть ровно один сложный челлендж.</div>
+<div class="subtitle">Сгенерируй сетку, примени облегчения/скипы/рероллы, а затем нажми «Я ГОТОВ» чтобы начать!</div>
 
-<div class="controls">
+<div class="top-controls">
   <button class="primary" id="genBtn" onclick="generateBoard()">🎲 Новое бинго</button>
   <button id="clearBtn" onclick="clearBoard()" disabled>Очистить</button>
   <button class="toggle-btn" id="toggleInfoBtn" onclick="toggleInfo()">Скрыть описание</button>
@@ -235,12 +329,20 @@
 <div class="layout-wrapper">
   <div class="layout" id="mainLayout">
     
+    <!-- Левая панель с описанием и кнопкой -->
     <aside class="side-panel info-panel" id="infoPanel">
       <div class="ip-empty" id="ipEmpty">Наведи курсор на любую клетку, чтобы увидеть название, сложность и описание челленджа.</div>
-      <div id="ipContent" style="display:none;">
-        <div class="ip-title" id="ipTitle"></div>
-        <span class="ip-diff" id="ipDiff"></span>
-        <div class="ip-desc" id="ipDesc"></div>
+      
+      <div class="ip-content" id="ipContent" style="display:none;">
+        <!-- Блок с текстом описания -->
+        <div class="ip-desc-block">
+          <div class="ip-title" id="ipTitle"></div>
+          <span class="ip-diff" id="ipDiff"></span>
+          <div class="ip-desc" id="ipDesc"></div>
+          <div class="ip-easier" id="ipEasier"></div>
+        </div>
+        <!-- Кнопка вынесена вниз панели -->
+        <button class="ip-pin-btn" id="ipPinBtn" onclick="togglePinCurrent()">🎯 Выбрать для выполнения</button>
       </div>
     </aside>
 
@@ -250,18 +352,23 @@
         <div>Пока пусто. Нажми «Новое бинго», чтобы сгенерировать сетку.</div>
       </div>
       <div class="board hidden" id="board"></div>
+      
+      <div class="prep-panel" id="prepPanel" style="display:none;">
+        <button class="action-btn" id="easierBtn" onclick="toggleEasierMode()">✨ Облегчение (3)</button>
+        <button class="action-btn" id="skipBtn" onclick="toggleSkipMode()">⏭️ Скип (1)</button>
+        <button class="action-btn" id="rerollBtn" onclick="toggleRerollMode()">🔄 Реролл (3)</button>
+        <button class="start-btn" id="startBtn" onclick="startGame()">🚀 Я ГОТОВ</button>
+      </div>
     </div>
 
     <aside class="side-panel rules-panel" id="rulesPanel">
       <h3>Правила и Очки</h3>
-      
       <div class="rule-section">
         <b>Очки за одиночные задания (вне линий):</b><br>
         🟢 Легкий: 1 балл<br>
         🟡 Средний: 2 балла<br>
         🔴 Сложный: 3 балла
       </div>
-
       <div class="rule-section">
         <b>Бонус за Бинго:</b><br>
         Линия (5 клеток) даёт бонус:<br>
@@ -271,10 +378,9 @@
         • 4 Бинго: +35 баллов<br>
         • 5+ Бинго: +40 баллов
       </div>
-
       <div class="rule-section">
         <b>Важное правило:</b><br>
-        Если клетка входит в собранное <b>Бинго</b>, очки за неё <u>не начисляются</u>. Вы получаете только бонус за линию.
+        Если клетка входит в собранное <b>Бинго</b>, очки за неё <u>не начисляются</u>.
       </div>
 
       <div class="score-block">
@@ -287,6 +393,11 @@
       
       <div class="invalid-warning" id="invalidWarning">Очки не начислены. Соберите хотя бы 1 Бинго!</div>
       <div class="fast-info" id="fastInfo" style="display:none;"></div>
+
+      <div class="active-tasks-panel" id="activeTasksPanel">
+        <h4>🎯 Активные задания</h4>
+        <div id="activeTasksList"></div>
+      </div>
     </aside>
 
   </div>
@@ -300,86 +411,104 @@
   <span><span class="dot" style="background:var(--hard)"></span> Сложный (3)</span>
 </div>
 
+<div class="toast" id="toast">Готово!</div>
+
+<div class="modal-overlay" id="sensModal" onclick="closeSensModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="sensModalTitle">2x Сенса</h3>
+    <p style="font-size:0.85rem; margin-bottom:12px; color:#8b949e;">Введите вашу текущую сенсу. Мы посчитаем нужную и дадим команду для консоли.</p>
+    <input type="number" id="sensInput" step="0.01" placeholder="Например: 1.5" oninput="calcSens()">
+    <div class="result" id="sensResult">sensitivity 0</div>
+    <div class="btn-row">
+      <button onclick="closeSensModal()">Закрыть</button>
+      <button class="primary" onclick="copySensCommand()">📋 Скопировать и выполнить</button>
+    </div>
+  </div>
+</div>
+
 <script>
+const CROSSHAIR_CODE = "CScHAR7axsaFuKuxr762pmZQDqvAQDn28hzvfmxczZh6pG";
+
 const CHALLENGES = {
   easy: [
-    { short: "2x сенса", desc: "Сделать килл, играя с удвоенной чувствительностью мыши. Не засчитывается с AWP и SSG 08." },
-    { short: "0.5x сенса", desc: "Сделать килл, играя с половинной чувствительностью мыши. Не засчитывается с AWP и SSG 08." },
-    { short: "Тимкилл", desc: "Убить своего тиммейта." },
-    { short: "Килл в прыжке", desc: "Убить противника, находясь в прыжке." },
-    { short: "Килл в смок", desc: "Убить противника через смок." },
-    { short: "Килл слепым", desc: "Убить противника, будучи ослеплённым флешкой." },
-    { short: "Килл на ходу", desc: "Убить противника, не останавливаясь (стрельба в движении)." },
-    { short: "Килл без прицела", desc: "Убить противника, заменив прицел на пустой CScHAR7axsaFuKuxr762pmZQDqvAQDn28hzvfmxczZh6pG (не используя оружие с оптикой)." },
-    { short: "Ассист флешкой", desc: "Получить ассист: ваш тиммейт убил противника, которого вы ослепили флешкой." },
-    { short: "Килл чужим оружием", desc: "Убить противника оружием, подобранным у другого противника." },
-    { short: "Килл в ноги", desc: "Убить противника, целясь ему в ноги." },
-    { short: "Победить игру", desc: "Выиграть матч." },
-    { short: "Первый выстрел", desc: "Сделать килл первым выстрелом в раунде." },
-    { short: "Байт перезарядкой", desc: "Начать перезаряжаться и отменить перезарядку, заставив противника выйти на тебя, и убить его." },
-    { short: "Раунд без выстрела", desc: "Выиграть раунд, не сделав ни одного выстрела, нанеся хотя бы какой-то урон или получив ассист с флешки (только гранаты/нож)." },
-    { short: "Не умереть", desc: "Не умереть за раунд и выиграть его, дав хотя бы 1 килл." },
-    { short: "Вантап", desc: "Сделать ваншот (убить одним выстрелом в голову). Не засчитывается с AWP и SSG 08.", group: "one_shot" },
-    { short: "Дигл в голову", desc: "Убить противника с Desert Eagle выстрелом в голову.", group: "one_shot" },
-    { short: "Раунд без брони", desc: "Выиграть раунд, не имея брони, дав хотя бы 1 килл. Не засчитывается на пистолетных раундах." },
-    { short: "Ноузум с мухи", desc: "Убить противника с SSG 08 (муха) без прицеливания." },
-    { short: "Фейк плента/дефуза", desc: "Фейкануть установку бомбы или разминирование (нажать и отменить) и убить противника, который на это вышел." },
-    { short: "Выжить с 1-9 HP", desc: "Выжить в раунде, имея от 1 до 9 HP." },
-    { short: "Только W", desc: "Выиграть раунд, используя только клавишу W (запрещено использовать S, A, D), дав хотя бы 1 килл." },
-    { short: "Только S", desc: "Выиграть раунд, используя только клавишу S (запрещено использовать W, A, D), дав хотя бы 1 килл." },
-    { short: "Только A+D", desc: "Выиграть раунд, используя только клавиши A и D (запрещено W и S), дав хотя бы 1 килл." },
-    { short: "На голову тиммейту", desc: "Заставить тиммейта запрыгнуть тебе на голову." }
+    { short: "2x сенса", desc: "Сделать килл, играя с удвоенной чувствительностью мыши. Не засчитывается с AWP и SSG 08.", easier: "Сделать килл с 1.5x сенсой. Не засчитывается с AWP и SSG 08.", hasSensModal: true, sensMult: 2 },
+    { short: "0.5x сенса", desc: "Сделать килл, играя с половинной чувствительностью мыши. Не засчитывается с AWP и SSG 08.", easier: "Сделать килл с 0.75x сенсой. Не засчитывается с AWP и SSG 08.", hasSensModal: true, sensMult: 0.5 },
+    { short: "Тимкилл", desc: "Убить своего тиммейта.", easier: "Просто нанести урон тиммейту (не убивать)." },
+    { short: "Килл в прыжке", desc: "Убить противника, находясь в прыжке.", easier: "Убить противника с возвышенности (спрыгнув сверху)." },
+    { short: "Килл в смок", desc: "Убить противника через смок.", easier: "Можно убить выходящего или уже вышедшего из смока." },
+    { short: "Килл слепым", desc: "Убить противника, будучи ослеплённым флешкой.", easier: "Можно убить, поймав любую степень ослепленности." },
+    { short: "Килл на ходу", desc: "Убить противника, не останавливаясь (стрельба в движении).", easier: "Убить, сделав шаг в сторону (не обязательно бежать)." },
+    { short: "Килл без прицела", desc: "Убить противника, заменив прицел на пустой. Нажми на эту карточку, чтобы скопировать код прицела, вставь его в консоль CS2.", easier: "Можно использовать оружие с оптикой.", copyCode: true },
+    { short: "Тимкилл флешкой", desc: "Ослепить тиммейта флешкой так, чтобы он умер от противника.", easier: "Просто ослепить тиммейта (не обязательно, чтобы он умер)." },
+    { short: "Килл чужим оружием", desc: "Убить противника оружием, подобранным у другого противника.", easier: "Достаточно нанести урон с оружия врага." },
+    { short: "Килл в ноги", desc: "Убить противника, целясь ему в ноги.", easier: "Убить врага, попав в ноги или в торс." },
+    { short: "Победить игру", desc: "Выиграть матч.", easier: "Выиграть половину матча (например, 7 раундов из 13)." },
+    { short: "Первый выстрел", desc: "Сделать килл первым выстрелом в раунде.", easier: "Сделать первый выстрел в раунде и попасть." },
+    { short: "Байт перезарядкой", desc: "Начать перезаряжаться и отменить перезарядку, заставив противника выйти на тебя, и убить его.", easier: "Необязательно убивать, достаточно чтобы противник вышел на вас." },
+    { short: "Раунд без выстрела", desc: "Выиграть раунд, не сделав ни одного выстрела, нанеся хотя бы какой-то урон или получив ассист с флешки (только гранаты/нож).", easier: "Достаточно просто выиграть раунд без выстрела." },
+    { short: "Не умереть", desc: "Не умереть за раунд и выиграть его, дав хотя бы 1 килл.", easier: "Выиграть раунд необязательно, достаточно не умереть." },
+    { short: "Вантап", desc: "Сделать ваншот (убить одним выстрелом в голову). Не засчитывается с AWP и SSG 08.", easier: "Можно использовать любое оружие." },
+    { short: "Дигл в голову", desc: "Убить противника с Desert Eagle выстрелом в голову.", easier: "Убить с дигла в тело (не обязательно в голову).", group: "one_shot" },
+    { short: "Раунд без брони", desc: "Выиграть раунд, не имея брони, дав хотя бы 1 килл. Не засчитывается на пистолетных раундах.", easier: "Достаточно просто выиграть раунд без брони." },
+    { short: "Ноузум с мухи", desc: "Убить противника с SSG 08 (муха) без прицеливания.", easier: "Попасть в противника с SSG 08 без прицела (не обязательно убивать)." },
+    { short: "Фейк плента/дефуза", desc: "Фейкануть установку бомбы или разминирование (нажать и отменить) и убить противника, который на это вышел.", easier: "Необязательно убивать, достаточно чтобы противник вышел на вас." },
+    { short: "Выжить с 1-9 HP", desc: "Выжить в раунде, имея от 1 до 9 HP.", easier: "Выжить с 1-19 HP." },
+    { short: "Только W", desc: "Выиграть раунд, используя только клавишу W (запрещено использовать S, A, D), дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд не используя A, S, D." },
+    { short: "Только S", desc: "Выиграть раунд, используя только клавишу S (запрещено использовать W, A, D), дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд не используя A, W, D." },
+    { short: "Только A+D", desc: "Выиграть раунд, используя только клавиши A и D (запрещено W и S), дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд не используя W и S." },
+    { short: "На голову тиммейту", desc: "Заставить тиммейта запрыгнуть тебе на голову.", easier: "Можете запрыгнуть на голову тиммейту вы, а не он вам." },
+    { short: "180 килл", desc: "Убить противника, развернувшись на 180 градусов.", easier: "Убить, повернув мышь на 90 градусов (а не на 180).", group: "rotation" },
+    { short: "Раунд без прыжков", desc: "Выиграть раунд не прыгая, дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд не прыгая." }
   ],
   medium: [
-    { short: "Ноузум с авика", desc: "Убить противника с AWP без прицеливания (no-scope)." },
-    { short: "Юсп/глок vs винтовка", desc: "Перестрелять противника с винтовкой, используя USP-S или Glock." },
-    { short: "Последняя пуля", desc: "Убить противника последней пулей в магазине." },
-    { short: "2+ одним спреем", desc: "Убить двух или более противников одним спреем (без отпускания кнопки огня)." },
-    { short: "+КД в игре", desc: "Закончить игру с положительным K/D (убийств больше, чем смертей)." },
-    { short: "Килл с M249", desc: "Убить противника с пулемёта M249." },
-    { short: "Килл с зевса", desc: "Убить противника с Zeus x27 (шокер)." },
-    { short: "Килл после бомбы", desc: "Убить противника после взрыва бомбы (в том же раунде)." },
-    { short: "Килл ножом", desc: "Убить противника ножом." },
-    { short: "180 килл", desc: "Убить противника, развернувшись на 180 градусов." },
-    { short: "В прыжке с мухи", desc: "Убить противника с SSG 08 в прыжке." },
-    { short: "Килл плантера", desc: "Убить противника, который ставит бомбу (плантер)." },
-    { short: "Килл дефьюзера", desc: "Убить противника, который разминирует бомбу (дефьюзер)." },
-    { short: "16000$", desc: "Накопить 16000$ за игру (максимальный баланс)." },
-    { short: "Месть", desc: "Убить противника, который убил вас в предыдущем раунде." },
-    { short: "1 магазин за раунд", desc: "Потратить не больше одного магазина за раунд и выиграть раунд, дав хотя бы 1 килл." },
-    { short: "Раунд на контроле", desc: "Выиграть раунд, используя только клавишу Control (приседание), дав хотя бы 1 килл." },
-    { short: "Раунд на шифте", desc: "Выиграть раунд, используя только Shift (ходьба), дав хотя бы 1 килл." },
-    { short: "Клатч", desc: "Выиграть клатч (1 против 2+ противников) лично." },
-    { short: "Без контроля и шифта", desc: "Выиграть раунд, не используя ни Control, ни Shift, дав хотя бы 1 килл." },
-    { short: "Урон от тиммейта", desc: "Заставить тиммейта нанести тебе урон (выход под пули и гранаты тиммейта не считается)." },
-    { short: "Убить с 1-9 HP", desc: "Убить противника, когда у вас осталось от 1 до 9 HP." },
-    { short: "10 хитов", desc: "Нанести 10 хитов противнику за раунд (убивать необязательно)." },
-    { short: "Инверсия мыши", desc: "Сделать килл, играя с инвертированной осью Y (мышь вверх = прицел вниз)." },
-    { short: "Одной рукой", desc: "Сделать килл, используя только одну руку (вторая поднята). Не засчитывается с AWP и SSG 08." },
-    { short: "HS > 50%", desc: "Закончить игру с процентом хедшотов больше 50%." },
-    { short: "Килл прострелом", desc: "Убить противника через стену или укрытие (wallbang)." },
-    { short: "Килл гранатой", desc: "Убить противника гранатой (HE или молотов).", group: "grenade" },
-    { short: "Килл хаешкой", desc: "Убить противника именно HE-гранатой.", group: "grenade" },
-    { short: "Килл перезарядку", desc: "Убить противника в момент, когда он перезаряжается." }
+    { short: "Ноузум с авика", desc: "Убить противника с AWP без прицеливания (no-scope).", easier: "Попасть с AWP без прицела (не обязательно убивать)." },
+    { short: "Юсп/глок vs винтовка", desc: "Перестрелять противника с винтовкой, используя USP-S или Glock.", easier: "Убить с пистолета врага с любым оружием (не обязательно с винтовкой)." },
+    { short: "Последняя пуля", desc: "Убить противника последней пулей в магазине.", easier: "Убить последними тремя пулями в магазине." },
+    { short: "2+ одним спреем", desc: "Убить двух или более противников одним спреем (без отпускания кнопки огня).", easier: "Убить 1 и нанести урон 2-му одним спреем." },
+    { short: "+КД в игре", desc: "Закончить игру с положительным K/D (убийств больше, чем смертей).", easier: "Закончить игру с КД 1 или больше." },
+    { short: "Килл с M249", desc: "Убить противника с пулемёта M249.", easier: "Просто нанести урон с M249." },
+    { short: "Килл с зевса", desc: "Убить противника с Zeus x27 (шокер).", easier: "Промах рядом тоже засчитывается." },
+    { short: "Килл после бомбы", desc: "Убить противника после взрыва бомбы (в том же раунде).", easier: "Убить врага до взрыва бомбы (если она уже тикает)." },
+    { short: "Килл ножом", desc: "Убить противника ножом.", easier: "Ударить ножом в спину (не обязательно убивать)." },
+    { short: "Килл прострелом", desc: "Убить противника через стену или укрытие (wallbang).", easier: "Попасть через стену (урон, а не убийство)." },
+    { short: "В прыжке с мухи", desc: "Убить противника с SSG 08 в прыжке.", easier: "Попасть с SSG 08 в прыжке (не обязательно убивать)." },
+    { short: "Килл плантера", desc: "Убить противника, который ставит бомбу (плантер).", easier: "Убить того, кто собирается ставить бомбу, ставит её или отпустил её." },
+    { short: "Килл дефьюзера", desc: "Убить противника, который разминирует бомбу (дефьюзер).", easier: "Убить того, кто собирается дефузить бомбу, дефузит её или отпустил её." },
+    { short: "16000$", desc: "Накопить 16000$ за игру (максимальный баланс).", easier: "Накопить 12000$." },
+    { short: "Месть", desc: "Убить противника, который убил вас в предыдущем раунде.", easier: "Убить любого врага в следующем раунде (не обязательно именно того)." },
+    { short: "1 магазин за раунд", desc: "Потратить не больше одного магазина за раунд и выиграть раунд, дав хотя бы 1 килл.", easier: "Можно потратить 2 магазина (остальные условия такие же)." },
+    { short: "Раунд на контроле", desc: "Выиграть раунд, используя только клавишу Control (приседание), дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд на контроле." },
+    { short: "Раунд на шифте", desc: "Выиграть раунд, используя только Shift (ходьба), дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд на шифте." },
+    { short: "Клатч", desc: "Выиграть клатч (1 против 2+ противников) лично.", easier: "Засчитывается и клатч 1в1." },
+    { short: "Без контроля и шифта", desc: "Выиграть раунд, не используя ни Control, ни Shift, дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд без контрола и шифта." },
+    { short: "Урон от тиммейта", desc: "Заставить тиммейта нанести тебе урон (выход под пули и гранаты тиммейта не считается).", easier: "Получить урон от гранаты тиммейта." },
+    { short: "Убить с 1-9 HP", desc: "Убить противника, когда у вас осталось от 1 до 9 HP.", easier: "Убить с 1-19 HP." },
+    { short: "10 хитов", desc: "Нанести 10 хитов противнику за раунд (убивать необязательно).", easier: "Нанести 5 хитов." },
+    { short: "Инверсия мыши", desc: "Выиграть раунд с инверсией мыши (поменять в настройках), дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд с инверсией мыши." },
+    { short: "Одной рукой", desc: "Выиграть раунд используя только одну руку (одной рукой либо ходишь, либо стреляешь), вторая рука должна быть поднята, дав хотя бы 1 килл.", easier: "Достаточно просто выиграть раунд используя одну руку." },
+    { short: "HS > 50%", desc: "Закончить игру с процентом хедшотов больше 50%.", easier: "Закончить игру с HS > 35%." },
+    { short: "Килл гранатой", desc: "Убить противника гранатой (HE или молотов).", easier: "Нанести 50 урона гранатами (не обязательно убивать).", group: "grenade" },
+    { short: "Килл хаешкой", desc: "Убить противника именно HE-гранатой.", easier: "Нанести 30 урона HE-гранатой.", group: "grenade" },
+    { short: "Килл перезарядку", desc: "Убить противника в момент, когда он перезаряжается.", easier: "Выстрелить в перезаряжающегося врага (не обязательно убивать)." },
+    { short: "360 килл", desc: "Убить противника, развернувшись на 360 градусов.", easier: "Убить, повернув мышь на 180 градусов.", group: "rotation" }
   ],
   hard: [
-    { short: "Ниндзя дефьюз", desc: "Разминировать бомбу, пока противник находится рядом (не убивая его)." },
-    { short: "Дефьюз на белом", desc: "Разминировать бомбу, когда она уже загорелась белым (последние секунды)." },
-    { short: "Новое оружие каждый раунд", desc: "Сыграть каждый раунд с новым оружием (не повторяясь). Даже нельзя использовать начальный пистолет 2 раунда за игру." },
-    { short: "Не брать оружие смерти", desc: "Не играть с оружием, с которым умер в предыдущем раунде." },
-    { short: "Быть зарезанным", desc: "Быть убитым противником с ножа." },
-    { short: "90–99 урона", desc: "Нанести противнику 90–99 урона и не убить его." },
-    { short: "Эйс", desc: "Убить всех пятерых противников за один раунд (эйс)." },
-    { short: "Шашлык", desc: "Убить двух или более противников одним выстрелом (например, из AWP через линию)." },
-    { short: "АВП в голову", desc: "Убить противника с AWP выстрелом в голову." },
-    { short: "В прыжке с авика", desc: "Убить противника с AWP в прыжке." },
-    { short: "На голову", desc: "Запрыгнуть на голову противнику." },
-    { short: "360 килл", desc: "Убить противника, развернувшись на 360 градусов." },
-    { short: "Килл в полёте", desc: "Убить противника, находящегося в воздухе." },
-    { short: "Килл моликом", desc: "Убить противника молотовым или зажигательной гранатой.", group: "grenade" },
-    { short: "2+ килла гранатами", desc: "Сделать два или более килла гранатами за один раунд." },
-    { short: "2+ одной гранатой", desc: "Убить двух или более противников одной гранатой.", group: "grenade" },
-    { short: "Выкинуть оружие", desc: "Выкинуть основное оружие перед противником и убить его с пистолета." }
+    { short: "Ниндзя дефьюз", desc: "Разминировать бомбу, пока противник находится рядом (не убивая его).", easier: "Достаточно попробовать раздефать бомбу, необязательно додефать." },
+    { short: "Дефьюз на белом", desc: "Разминировать бомбу, когда она уже загорелась белым (последние секунды).", easier: "Необязательно раздефать пачку, достаточно чтобы во время дефа она загорелась белым." },
+    { short: "Новое оружие каждый раунд", desc: "Сыграть каждый раунд с новым оружием (не повторяясь).", easier: "Можно 1 раз за игру использовать одно и то же оружие." },
+    { short: "Не брать оружие смерти", desc: "Не играть с оружием, с которым умер в предыдущем раунде.", easier: "Можно 1 раз за игру взять оружие, с которым умер." },
+    { short: "Быть зарезанным", desc: "Быть убитым противником с ножа.", easier: "Можно быть зарезанным тиммейтом." },
+    { short: "90–99 урона", desc: "Нанести противнику 90–99 урона и не убить его.", easier: "Нанести 80-99 урона." },
+    { short: "Эйс", desc: "Убить всех пятерых противников за один раунд (эйс).", easier: "Убить 4 врагов за раунд." },
+    { short: "Шашлык", desc: "Убить двух или более противников одним выстрелом (например, из AWP через линию).", easier: "Достаточно нанести урон двоим или более противникам одним выстрелом." },
+    { short: "АВП в голову", desc: "Убить противника с AWP выстрелом в голову.", easier: "Можно убить в голову или в ноги." },
+    { short: "В прыжке с авика", desc: "Убить противника с AWP в прыжке.", easier: "Попасть с AWP в прыжке (не обязательно убивать)." },
+    { short: "На голову", desc: "Запрыгнуть на голову противнику.", easier: "Достаточно коснуться своей моделькой модельки противника." },
+    { short: "Килл в полёте", desc: "Убить противника, находящегося в воздухе.", easier: "Убить врага, который просто прыгнул (даже если он приземлился)." },
+    { short: "Килл моликом", desc: "Убить противника молотовым или зажигательной гранатой.", easier: "Нанести 50 урона молотовым.", group: "grenade" },
+    { short: "2+ килла гранатами", desc: "Сделать два или более килла гранатами за один раунд.", easier: "Сделать 1 килл гранатой и нанести 50 урона другой." },
+    { short: "2+ одной гранатой", desc: "Убить двух или более противников одной гранатой.", easier: "Нанести урон двум врагам одной гранатой.", group: "grenade" },
+    { short: "Выкинуть оружие", desc: "Выкинуть основное оружие перед противником и убить его с пистолета.", easier: "Выкинуть пистолет и убить с основного оружия (наоборот)." }
   ]
 };
 
@@ -436,15 +565,33 @@ function isValidTemplate(tpl) {
   for (let c=0; c<5; c++) lines.push([0,1,2,3,4].map(r => tpl[r][c]));
   lines.push([0,1,2,3,4].map(i => tpl[i][i]));
   lines.push([0,1,2,3,4].map(i => tpl[i][4-i]));
-  return lines.every(line => {
+  
+  const linesOk = lines.every(line => {
     const h = line.filter(x => x==='H').length;
     const e = line.filter(x => x==='E').length;
     const m = line.filter(x => x==='M').length;
     return h===1 && e===2 && m===2;
   });
+  if (!linesOk) return false;
+
+  for (let r = 1; r <= 3; r++) {
+    for (let c = 1; c <= 3; c++) {
+      if (tpl[r][c] === 'H') return false;
+    }
+  }
+  return true;
 }
 
-const TEMPLATES = QUEENS.map(q => buildTemplate(q)).filter(t => isValidTemplate(t));
+let TEMPLATES = QUEENS.map(q => buildTemplate(q)).filter(t => isValidTemplate(t));
+if (TEMPLATES.length === 0) {
+  TEMPLATES = [[
+    ['H','E','M','E','M'],
+    ['E','E','M','M','H'],
+    ['M','M','E','E','E'],
+    ['E','E','M','M','H'],
+    ['M','H','E','E','M']
+  ]];
+}
 
 function pickFromPool(pool, count, usedGroups) {
   const result = []; let i = 0;
@@ -472,34 +619,118 @@ function generateBalancedGrid() {
 
 let currentGrid = [];
 let marked = new Set();
+let pinnedTasks = new Set();
 let hasBoard = false;
 let currentTotalScore = 0;
 let currentBingos = 0;
+
+let easierLeft = 3;
+let skipLeft = 1;
+let rerollLeft = 3;
+let isGameStarted = false;
+let activeMode = null;
 
 const ipEmpty = document.getElementById('ipEmpty');
 const ipContent = document.getElementById('ipContent');
 const ipTitle = document.getElementById('ipTitle');
 const ipDiff = document.getElementById('ipDiff');
 const ipDesc = document.getElementById('ipDesc');
+const ipEasier = document.getElementById('ipEasier');
+const ipPinBtn = document.getElementById('ipPinBtn');
+const toast = document.getElementById('toast');
 
-function showInfo(cell) {
+let hoveredCellKey = null;
+
+function showInfo(cell, r, c) {
   const diffLabel = cell.diff === 'easy' ? 'Лёгкий' : cell.diff === 'medium' ? 'Средний' : 'Сложный';
-  ipEmpty.style.display = 'none'; ipContent.style.display = 'block';
+  ipEmpty.style.display = 'none'; ipContent.style.display = 'flex';
   ipTitle.textContent = cell.short; ipDiff.textContent = diffLabel;
-  ipDiff.className = 'ip-diff ' + cell.diff; ipDesc.textContent = cell.desc;
+  ipDiff.className = 'ip-diff ' + cell.diff;
+  
+  if (cell.isEasier && cell.easier) {
+    ipDesc.innerHTML = `<span style="color:var(--yellow-light); font-weight:700;">✨ Облегчено:</span> ${cell.easier}`;
+  } else {
+    ipDesc.textContent = cell.desc;
+  }
+  
+  if (activeMode === 'easier' && cell.easier && !cell.isEasier) {
+    ipEasier.textContent = "✨ Облегчение: " + cell.easier;
+    ipEasier.style.display = 'block';
+  } else {
+    ipEasier.style.display = 'none';
+  }
+
+  hoveredCellKey = `${r}-${c}`;
+  ipPinBtn.style.display = 'block';
+  if (pinnedTasks.has(hoveredCellKey)) {
+    ipPinBtn.textContent = '❌ Убрать из активных';
+    ipPinBtn.classList.add('pinned');
+  } else {
+    ipPinBtn.textContent = '🎯 Выбрать для выполнения';
+    ipPinBtn.classList.remove('pinned');
+  }
+  
+  if (!isGameStarted) {
+    ipPinBtn.disabled = true;
+    ipPinBtn.textContent = '⏳ Сначала нажмите «Я ГОТОВ»';
+  } else {
+    ipPinBtn.disabled = false;
+  }
 }
 function hideInfo() { ipEmpty.style.display = 'block'; ipContent.style.display = 'none'; }
 
+function togglePinCurrent() {
+  if (!hoveredCellKey || !isGameStarted) return;
+  if (pinnedTasks.has(hoveredCellKey)) pinnedTasks.delete(hoveredCellKey);
+  else pinnedTasks.add(hoveredCellKey);
+  updatePinBtn();
+  renderActiveTasks();
+  renderBoard();
+}
+
+function updatePinBtn() {
+  if (!hoveredCellKey) return;
+  if (pinnedTasks.has(hoveredCellKey)) {
+    ipPinBtn.textContent = '❌ Убрать из активных';
+    ipPinBtn.classList.add('pinned');
+  } else {
+    ipPinBtn.textContent = '🎯 Выбрать для выполнения';
+    ipPinBtn.classList.remove('pinned');
+  }
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
 function saveState() {
   if (!hasBoard) { localStorage.removeItem(STORAGE_KEY); return; }
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ grid: currentGrid, marked: [...marked] })); } catch (e) {}
+  try { 
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ 
+      grid: currentGrid, 
+      marked: [...marked],
+      pinnedTasks: [...pinnedTasks],
+      easierLeft, skipLeft, rerollLeft, isGameStarted
+    })); 
+  } catch (e) {}
 }
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return false;
     const state = JSON.parse(raw);
     if (!state || !Array.isArray(state.grid) || state.grid.length !== 5) return false;
-    currentGrid = state.grid; marked = new Set(state.marked || []); hasBoard = true; return true;
+    currentGrid = state.grid; 
+    marked = new Set(state.marked || []); 
+    pinnedTasks = new Set(state.pinnedTasks || []);
+    easierLeft = state.easierLeft !== undefined ? state.easierLeft : 3;
+    skipLeft = state.skipLeft !== undefined ? state.skipLeft : 1;
+    rerollLeft = state.rerollLeft !== undefined ? state.rerollLeft : 3;
+    isGameStarted = state.isGameStarted || false;
+    hasBoard = true; 
+    return true;
   } catch (e) { return false; }
 }
 
@@ -515,6 +746,144 @@ function toggleRules() {
   const btn = document.getElementById('toggleRulesBtn');
   panel.classList.toggle('hidden');
   btn.textContent = panel.classList.contains('hidden') ? 'Показать правила' : 'Скрыть правила';
+}
+
+function setMode(mode) {
+  if (isGameStarted) return;
+  if (activeMode === mode) activeMode = null;
+  else activeMode = mode;
+  updatePrepUI();
+}
+
+function toggleEasierMode() { if (easierLeft > 0) setMode('easier'); }
+function toggleSkipMode() { if (skipLeft > 0) setMode('skip'); }
+function toggleRerollMode() { if (rerollLeft > 0) setMode('reroll'); }
+
+function updatePrepUI() {
+  const board = document.getElementById('board');
+  const easierBtn = document.getElementById('easierBtn');
+  const skipBtn = document.getElementById('skipBtn');
+  const rerollBtn = document.getElementById('rerollBtn');
+  const prepPanel = document.getElementById('prepPanel');
+  const activeTasksPanel = document.getElementById('activeTasksPanel');
+
+  if (isGameStarted) {
+    prepPanel.style.display = 'none';
+    board.classList.remove('reroll-mode', 'easier-mode');
+    activeTasksPanel.classList.add('show');
+    return;
+  }
+
+  prepPanel.style.display = 'flex';
+  activeTasksPanel.classList.remove('show');
+  
+  easierBtn.textContent = `✨ Облегчение (${easierLeft})`;
+  skipBtn.textContent = `⏭️ Скип (${skipLeft})`;
+  rerollBtn.textContent = `🔄 Реролл (${rerollLeft})`;
+
+  easierBtn.disabled = easierLeft <= 0;
+  skipBtn.disabled = skipLeft <= 0;
+  rerollBtn.disabled = rerollLeft <= 0;
+
+  easierBtn.classList.toggle('active', activeMode === 'easier');
+  skipBtn.classList.toggle('active', activeMode === 'skip');
+  rerollBtn.classList.toggle('active', activeMode === 'reroll');
+
+  board.classList.remove('reroll-mode', 'easier-mode');
+  if (activeMode === 'reroll' || activeMode === 'skip') {
+    board.classList.add('reroll-mode');
+  } else if (activeMode === 'easier') {
+    board.classList.add('easier-mode');
+  }
+}
+
+function startGame() {
+  isGameStarted = true;
+  activeMode = null;
+  updatePrepUI();
+  renderBoard();
+  saveState();
+}
+
+function performSkip(r, c) {
+  const key = `${r}-${c}`;
+  if (marked.has(key)) return;
+  marked.add(key);
+  pinnedTasks.delete(key);
+  skipLeft--;
+  setMode(null);
+  saveState(); renderBoard();
+}
+
+function performReroll(r, c) {
+  const cell = currentGrid[r][c];
+  const diffLevel = cell.diff;
+  const currentShortNames = currentGrid.flat().map(x => x.short);
+  
+  const candidates = CHALLENGES[diffLevel].filter(ch => {
+    if (ch.short === cell.short) return false;
+    if (currentShortNames.includes(ch.short)) return false;
+    if (ch.group && currentGrid.flat().some(x => x.group === ch.group)) return false;
+    return true;
+  });
+
+  if (candidates.length === 0) { showToast("Нет доступных замен!"); return; }
+  const newChallenge = candidates[Math.floor(Math.random() * candidates.length)];
+  currentGrid[r][c] = { ...newChallenge, diff: diffLevel, isEasier: false };
+  marked.delete(`${r}-${c}`);
+  pinnedTasks.delete(`${r}-${c}`);
+  rerollLeft--;
+  setMode(null);
+  saveState(); renderBoard();
+}
+
+function performEasier(r, c) {
+  const cell = currentGrid[r][c];
+  if (!cell.easier) { showToast("Для этого задания нет облегчения!"); return; }
+  if (cell.isEasier) { showToast("Уже облегчено!"); return; }
+  
+  cell.isEasier = true;
+  easierLeft--;
+  setMode(null);
+  saveState(); renderBoard();
+}
+
+let currentSensCell = null;
+let currentSensR = -1;
+let currentSensC = -1;
+function openSensModal(cell, r, c) {
+  currentSensCell = cell;
+  currentSensR = r;
+  currentSensC = c;
+  document.getElementById('sensModalTitle').textContent = cell.short;
+  document.getElementById('sensInput').value = '';
+  document.getElementById('sensResult').textContent = 'sensitivity 0';
+  document.getElementById('sensModal').classList.add('show');
+}
+function closeSensModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('sensModal').classList.remove('show');
+  currentSensCell = null;
+}
+function calcSens() {
+  if (!currentSensCell) return;
+  const val = parseFloat(document.getElementById('sensInput').value);
+  if (isNaN(val)) { document.getElementById('sensResult').textContent = 'sensitivity 0'; return; }
+  const newVal = val * currentSensCell.sensMult;
+  document.getElementById('sensResult').textContent = `sensitivity ${newVal.toFixed(2)}`;
+}
+function copySensCommand() {
+  const cmd = document.getElementById('sensResult').textContent;
+  navigator.clipboard.writeText(cmd).then(() => {
+    showToast("Команда скопирована и задание засчитано!");
+    if (currentSensCell) {
+      const key = `${currentSensR}-${currentSensC}`;
+      marked.add(key);
+      pinnedTasks.delete(key);
+      saveState(); renderBoard();
+      closeSensModal();
+    }
+  });
 }
 
 function calculateScore() {
@@ -595,6 +964,41 @@ function calculateScore() {
   document.getElementById('winBanner').classList.toggle('show', bingoCount > 0);
 }
 
+function renderActiveTasks() {
+  const list = document.getElementById('activeTasksList');
+  if (pinnedTasks.size === 0) {
+    list.innerHTML = '<div style="color: #8b949e; font-size: 0.8rem;">Нажми на «🎯 Выбрать для выполнения» слева, чтобы добавить сюда задания.</div>';
+    return;
+  }
+
+  let html = '';
+  pinnedTasks.forEach(key => {
+    const [r, c] = key.split('-').map(Number);
+    const cell = currentGrid[r][c];
+    if (!cell) return;
+    if (marked.has(key)) {
+      pinnedTasks.delete(key);
+      return;
+    }
+    const desc = cell.isEasier && cell.easier ? cell.easier : cell.desc;
+    html += `
+      <div class="active-task-item">
+        <button class="at-remove" onclick="removePinnedTask('${key}')">×</button>
+        <div class="at-title">${cell.isEasier ? '✨ ' : ''}${cell.short}</div>
+        <div class="at-desc">${desc}</div>
+      </div>
+    `;
+  });
+  list.innerHTML = html || '<div style="color: #8b949e; font-size: 0.8rem;">Все задания выполнены!</div>';
+}
+
+function removePinnedTask(key) {
+  pinnedTasks.delete(key);
+  renderActiveTasks();
+  renderBoard();
+  updatePinBtn();
+}
+
 function renderBoard() {
   const board = document.getElementById('board');
   const placeholder = document.getElementById('placeholder');
@@ -602,53 +1006,124 @@ function renderBoard() {
 
   if (!hasBoard) {
     board.classList.add('hidden'); placeholder.style.display = 'flex'; clearBtn.disabled = true;
+    document.getElementById('prepPanel').style.display = 'none';
+    document.getElementById('activeTasksPanel').classList.remove('show');
     hideInfo(); 
     document.getElementById('winBanner').classList.remove('show');
     return;
   }
 
   placeholder.style.display = 'none'; board.classList.remove('hidden');
-  clearBtn.disabled = false; board.innerHTML = '';
+  clearBtn.disabled = false;
+  
+  updatePrepUI();
+  
+  if (!isGameStarted) board.classList.add('locked');
+  else board.classList.remove('locked');
+
+  board.innerHTML = '';
 
   currentGrid.forEach((row, r) => {
     row.forEach((cell, c) => {
       const diffLabel = cell.diff === 'easy' ? 'Лёгкий' : cell.diff === 'medium' ? 'Средний' : 'Сложный';
       const div = document.createElement('div');
-      div.className = 'cell' + (marked.has(`${r}-${c}`) ? ' marked' : '');
-      div.innerHTML = `
-        <span class="diff ${cell.diff}">${diffLabel}</span>
-        <span class="short">${cell.short}</span>
-      `;
-      div.addEventListener('mouseenter', () => showInfo(cell));
+      
+      let cellClass = 'cell';
+      if (marked.has(`${r}-${c}`)) cellClass += ' marked';
+      if (cell.isEasier) cellClass += ' easier-active';
+      if (pinnedTasks.has(`${r}-${c}`)) cellClass += ' pinned';
+      
+      div.className = cellClass;
+      
+      let html = `<span class="diff ${cell.diff}">${diffLabel}</span><span class="short">${cell.short}</span>`;
+      if (cell.isEasier) html += `<span class="easier-badge">✨ Облегчено</span>`;
+      div.innerHTML = html;
+      
+      div.addEventListener('mouseenter', () => showInfo(cell, r, c));
       div.addEventListener('mouseleave', hideInfo);
-      div.addEventListener('focus', () => showInfo(cell));
+      div.addEventListener('focus', () => showInfo(cell, r, c));
       div.addEventListener('blur', hideInfo);
-      div.onclick = () => toggleMark(r, c);
+      
+      div.onclick = () => {
+        if (activeMode === 'skip') performSkip(r, c);
+        else if (activeMode === 'reroll') performReroll(r, c);
+        else if (activeMode === 'easier') performEasier(r, c);
+        else if (!isGameStarted) return; 
+        else if (cell.hasSensModal && !cell.isEasier) openSensModal(cell, r, c);
+        else if (cell.copyCode && !cell.isEasier) {
+          navigator.clipboard.writeText(CROSSHAIR_CODE).then(() => showToast("Код прицела скопирован!"));
+        } else {
+          toggleMark(r, c);
+        }
+      };
+
+      if (cell.hasSensModal || cell.copyCode) {
+        div.addEventListener('dblclick', () => {
+          if (!isGameStarted || activeMode !== null) return;
+          if (cell.hasSensModal) {
+            const key = `${r}-${c}`;
+            marked.add(key);
+            pinnedTasks.delete(key);
+            saveState(); renderBoard();
+            showToast("Задание с сенсой выполнено!");
+          } else if (cell.copyCode) {
+            navigator.clipboard.writeText(CROSSHAIR_CODE).then(() => {
+              const key = `${r}-${c}`;
+              marked.add(key);
+              pinnedTasks.delete(key);
+              saveState(); renderBoard();
+              showToast("Код прицела скопирован и задание выполнено!");
+            });
+          }
+        });
+      }
+      
       board.appendChild(div);
     });
   });
+  
+  renderActiveTasks();
   calculateScore();
 }
 
 function toggleMark(r, c) {
-  if (!hasBoard) return;
+  if (!hasBoard || !isGameStarted) return;
+  const cell = currentGrid[r][c];
+  if (cell.hasSensModal && !cell.isEasier) {
+    showToast("Для этого задания используйте двойной клик!");
+    return;
+  }
+  if (cell.copyCode && !cell.isEasier) {
+    showToast("Для этого задания используйте двойной клик!");
+    return;
+  }
+  
   const key = `${r}-${c}`;
   if (marked.has(key)) marked.delete(key);
   else marked.add(key);
+  
+  if (marked.has(key)) pinnedTasks.delete(key);
+  
   saveState(); renderBoard();
 }
 
 function clearBoard() {
-  hasBoard = false; currentGrid = []; marked.clear(); saveState(); renderBoard();
+  hasBoard = false; currentGrid = []; marked.clear(); pinnedTasks.clear();
+  easierLeft = 3; skipLeft = 1; rerollLeft = 3; isGameStarted = false; activeMode = null;
+  saveState(); renderBoard();
 }
 
 function generateBoard() {
   currentGrid = generateBalancedGrid();
-  marked.clear(); hasBoard = true; saveState(); renderBoard();
+  marked.clear(); pinnedTasks.clear();
+  hasBoard = true; 
+  easierLeft = 3; skipLeft = 1; rerollLeft = 3; isGameStarted = false; activeMode = null;
+  saveState(); renderBoard();
 }
 
 if (!loadState()) {
-  hasBoard = false; currentGrid = []; marked = new Set();
+  hasBoard = false; currentGrid = []; marked = new Set(); pinnedTasks = new Set();
+  easierLeft = 3; skipLeft = 1; rerollLeft = 3; isGameStarted = false;
 }
 renderBoard();
 </script>
